@@ -19,9 +19,9 @@ options(scipen = 999)
 
 
 # Load survey .rds file from GitHub
-github_url <- 'https://raw.githubusercontent.com/ChrisDonovan307/cdae6590/refs/heads/main/surveys/lab3_survey.rds'
-download.file(github_url, 'lab3_survey.rds', method = 'auto')
-df <- readRDS('lab3_survey.rds')
+github_url <- "https://raw.githubusercontent.com/ChrisDonovan307/cdae6590/refs/heads/main/surveys/lab3_survey.rds"
+download.file(github_url, "lab3_survey.rds", method = "auto")
+df <- readRDS("lab3_survey.rds")
 
 # View the data frame
 View(df)
@@ -35,7 +35,6 @@ df$month_rent
 # Check overall summary of data with skimr package
 skim(df)
 # Pay attention to classes and missing data!
-
 
 
 # One Predictor Regression ------------------------------------------------
@@ -60,7 +59,6 @@ summary(lm2)
 # What do we see?
 
 # Causality is assumed by the researcher, not implied by the model
-
 
 
 # Multiple Regression -----------------------------------------------------
@@ -90,7 +88,6 @@ summary(lm_multi2)
 # How does this compare to our 2 predictor regression?
 
 
-
 # Residual Plots ----------------------------------------------------------
 
 
@@ -113,33 +110,41 @@ par(mfrow = c(1, 1))
 #   Outliers with respect to independent variables. Not necessarily influential
 #   Cook's distance - changes to model when observation is removed from it
 
+# FITS and BETAS
+(dffits <- as.data.frame(dffits(lm_multi)))
+# How much y-hat changes when in and out of model
+
+(dfbetas <- as.data.frame(dfbetas(lm_multi)))
+# How much betas change when in and out o fmodel
+
 
 ## Other great tools
-install.packages('performance', dependencies = TRUE)
+install.packages("performance", dependencies = TRUE)
 library(performance)
 check_model(lm_multi)
+# Posterior predictive check - resampling from dataset, using model to get ys
+# VIF - ratio of variance when including other params to variance when only own
+#   how much variance (devitation^2) is increased because of collinearity
 
-install.packages('DHARMa')
+install.packages("DHARMa")
 library(DHARMa)
 DHARMa::testSimulatedResiduals(lm_multi)
-
 
 
 # Extra - Checking Assumptions --------------------------------------------
 
 
 # Some packages that will help us check assumptions:
-install.packages('ggplot2')    # graphing
-install.packages('GGally')     # more graphing
-install.packages('dplyr')      # data wrangling
-install.packages('lmtest')     # BP test
-install.packages('DescTools')  # Variance inflation factors
+install.packages("ggplot2") # graphing
+install.packages("GGally") # more graphing
+install.packages("dplyr") # data wrangling
+install.packages("lmtest") # BP test
+install.packages("DescTools") # Variance inflation factors
 library(ggplot2)
 library(dplyr)
 library(GGally)
 library(lmtest)
 library(DescTools)
-
 
 
 ## Linearity ------------------------------------------------------------
@@ -152,12 +157,12 @@ plot(df$educ_num, df$income)
 # A better way to graph:
 ggplot2::ggplot(df, aes(x = educ_num, y = income)) +
   geom_jitter(width = 0.05, height = 2500, alpha = 0.4, size = 2) +
-  geom_smooth(method = 'lm')
+  geom_smooth(method = "lm")
 
 # To check many at once, try the GGally package.
 # First, reduce our df to the relevant columns we want
 # The two methods below are identical. First is base R, second is dplyr package
-small_df <- df[c('income', 'age', 'educ_num')]
+small_df <- df[c("income", "age", "educ_num")]
 small_df <- dplyr::select(df, income, age, educ_num)
 str(small_df)
 
@@ -166,7 +171,6 @@ GGally::ggpairs(small_df)
 
 # Linear relationships are a good sign, but remember that the assumption is for
 # linearity in the parameters
-
 
 
 ## Uncorrelated Residuals --------------------------------------------------
@@ -180,7 +184,6 @@ par(mfrow = c(1, 1))
 
 # We can also use the Breusch Pagan test, which we will get into later!
 lmtest::bptest(lm_multi)
-
 
 
 ## Normality of Residuals --------------------------------------------------
@@ -205,17 +208,14 @@ hist(resid(lm_multi), breaks = 10)
 shapiro.test(resid(lm_multi))
 
 
-
 ## No Multicollinearity -------------------------------------------------
 
 
 # Explore bivariate correlations of all of our variables:
-cor(small_df, use = 'pairwise.complete.obs')
+cor(small_df, use = "pairwise.complete.obs")
 
 # But checking multicollinearity is harder
 # We can use VIF - variance inflation factor, a measure of how much variance
 # is overestimated because of collinearity
 DescTools::VIF(lm_multi)
 # 5 or greater is considered problematic
-
-
